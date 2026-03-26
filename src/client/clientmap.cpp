@@ -102,7 +102,6 @@ namespace {
 	{
 		const size_t vcount = dst->Vertices->Data.size();
 
-		assert(src->getVertexType() == video::EVT_STANDARD);
 		const auto vptr = static_cast<const video::S3DVertex*>(src->getVertices());
 		dst->Vertices->Data.insert(dst->Vertices->Data.end(),
 			vptr, vptr + src->getVertexCount());

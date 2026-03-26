@@ -180,15 +180,8 @@ bool CXMeshReader::load(io::IReadFile *file)
 
 				++vCountArray[buf_i];
 			}
-			if (mesh->TCoords2.size()) {
-				for (i = 0; i != mesh->Buffers.size(); ++i) {
-					mesh->Buffers[i]->Vertices_2TCoords->Data.reserve(vCountArray[i]);
-					mesh->Buffers[i]->VertexType = video::EVT_2TCOORDS;
-				}
-			} else {
-				for (i = 0; i != mesh->Buffers.size(); ++i)
-					mesh->Buffers[i]->Vertices_Standard->Data.reserve(vCountArray[i]);
-			}
+			for (i = 0; i != mesh->Buffers.size(); ++i)
+				mesh->Buffers[i]->Vertices->Data.reserve(vCountArray[i]);
 
 			verticesLinkIndex.resize(mesh->Vertices.size(), INDEX_BUF_UNSET);
 			// actually store vertices
@@ -198,16 +191,9 @@ bool CXMeshReader::load(io::IReadFile *file)
 					continue;
 				scene::SSkinMeshBuffer *buffer = mesh->Buffers[verticesLinkBuffer[i]].get();
 
-				if (mesh->TCoords2.size()) {
-					verticesLinkIndex[i] = buffer->Vertices_2TCoords->getCount();
-					buffer->Vertices_2TCoords->Data.emplace_back(mesh->Vertices[i]);
-					// We have a problem with correct tcoord2 handling here
-					// crash fixed for now by checking the values
-					buffer->Vertices_2TCoords->Data.back().TCoords2 = (i < mesh->TCoords2.size()) ? mesh->TCoords2[i] : mesh->Vertices[i].TCoords;
-				} else {
-					verticesLinkIndex[i] = buffer->Vertices_Standard->getCount();
-					buffer->Vertices_Standard->Data.push_back(mesh->Vertices[i]);
-				}
+				// Note: mesh->TCoords2 is ignored here.
+				verticesLinkIndex[i] = buffer->Vertices->getCount();
+				buffer->Vertices->Data.push_back(mesh->Vertices[i]);
 			}
 
 			// count indices per buffer and reallocate

@@ -213,7 +213,7 @@ void GUIInventoryList::draw()
 	driver->draw2DVertexPrimitiveList(
 		vertices.data(), vertices.size(),
 		indices_3.data(), indices_3.size() / 3,
-		video::EVT_STANDARD, scene::EPT_TRIANGLES, video::EIT_16BIT
+		scene::EPT_TRIANGLES, video::EIT_16BIT
 	);
 
 	mat.MaterialType = video::EMT_TRANSPARENT_VERTEX_ALPHA;
@@ -223,7 +223,7 @@ void GUIInventoryList::draw()
 	driver->draw2DVertexPrimitiveList(
 		vertices.data(), vertices.size(),
 		indices_2.data(), indices_2.size() / 2,
-		video::EVT_STANDARD, scene::EPT_LINES, video::EIT_16BIT
+		scene::EPT_LINES, video::EIT_16BIT
 	);
 
 	// Draw items

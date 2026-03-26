@@ -5,30 +5,22 @@
 #pragma once
 
 #include <cassert>
+#include <vector>
+#include "EPrimitiveTypes.h"
 #include "IMeshBuffer.h"
 #include "CVertexBuffer.h"
 #include "IndexBuffer.h"
+#include "S3DVertex.h"
 
 namespace scene
 {
-//! Template implementation of the IMeshBuffer interface
-template <class T>
+
 class CMeshBuffer final : public IMeshBuffer
 {
 public:
 	//! Default constructor for empty meshbuffer
-	CMeshBuffer() :
-			PrimitiveType(EPT_TRIANGLES)
-	{
-		Vertices = new CVertexBuffer<T>();
-		Indices = new IndexBuffer();
-	}
-
-	~CMeshBuffer()
-	{
-		Vertices->drop();
-		Indices->drop();
-	}
+	CMeshBuffer() : Vertices(new SVertexBuffer()), Indices(new IndexBuffer())
+	{}
 
 	//! Get material of this meshbuffer
 	/** \return Material of this buffer */
@@ -46,22 +38,22 @@ public:
 
 	const scene::IVertexBuffer *getVertexBuffer() const override
 	{
-		return Vertices;
+		return Vertices.get();
 	}
 
 	scene::IVertexBuffer *getVertexBuffer() override
 	{
-		return Vertices;
+		return Vertices.get();
 	}
 
 	const scene::IndexBuffer *getIndexBuffer() const override
 	{
-		return Indices;
+		return Indices.get();
 	}
 
 	scene::IndexBuffer *getIndexBuffer() override
 	{
-		return Indices;
+		return Indices.get();
 	}
 
 	//! Get the axis aligned bounding box
@@ -93,7 +85,7 @@ public:
 	}
 
 	//! Append the vertices and indices to the current buffer
-	void append(const void *const vertices, u32 numVertices, const u16 *const indices, u32 numIndices) override
+	void append(const video::S3DVertex *vertices, u32 numVertices, const u16 *indices, u32 numIndices) override
 	{
 		const u32 vertexCount = getVertexCount();
 		appendVertices(vertices, numVertices);
@@ -101,7 +93,7 @@ public:
 	}
 
 	//! Append the vertices and indices to the current buffer
-	void append(const void *const vertices, u32 numVertices, const IndexVector &indices)
+	void append(const video::S3DVertex *vertices, u32 numVertices, const IndexVector &indices)
 	{
 		const u32 vertexCount = getVertexCount();
 		appendVertices(vertices, numVertices);
@@ -110,7 +102,7 @@ public:
 
 	//! Append the vertices and indices to the current buffer
 	/** If this buffer is still empty, the index storage is taken over without a copy. */
-	void append(const void *const vertices, u32 numVertices, IndexVector &&indices)
+	void append(const video::S3DVertex *vertices, u32 numVertices, IndexVector &&indices)
 	{
 		const u32 vertexCount = getVertexCount();
 		appendVertices(vertices, numVertices);
@@ -135,17 +127,17 @@ public:
 	//! Material for this meshbuffer.
 	video::SMaterial Material;
 	//! Vertex buffer
-	CVertexBuffer<T> *Vertices;
+	irr_ptr<SVertexBuffer> Vertices;
 	//! Index buffer
-	IndexBuffer *Indices;
+	irr_ptr<IndexBuffer> Indices;
 	//! Bounding box of this meshbuffer.
 	core::aabbox3d<f32> BoundingBox{{0, 0, 0}};
 	//! Primitive type used for rendering (triangles, lines, ...)
-	E_PRIMITIVE_TYPE PrimitiveType;
+	E_PRIMITIVE_TYPE PrimitiveType = EPT_TRIANGLES;
 
 private:
 
-	void appendVertices(const void *const vertices, u32 numVertices)
+	void appendVertices(const video::S3DVertex *vertices, u32 numVertices)
 	{
 		// Appending a buffer to itself is not supported.
 		// (Two empty buffers may both have a null data pointer.)
@@ -153,17 +145,14 @@ private:
 
 		const u32 vertexCount = getVertexCount();
 
-		auto *vt = static_cast<const T *>(vertices);
-		Vertices->Data.insert(Vertices->Data.end(), vt, vt + numVertices);
+		Vertices->Data.insert(Vertices->Data.end(), vertices, vertices + numVertices);
+		for (u32 i = vertexCount; i < getVertexCount(); i++)
+			BoundingBox.addInternalPoint(Vertices->getPosition(i));
+		Vertices->Data.insert(Vertices->Data.end(), vertices, vertices + numVertices);
 		for (u32 i = vertexCount; i < getVertexCount(); i++)
 			BoundingBox.addInternalPoint(Vertices->getPosition(i));
 	}
 };
 
-//! Standard meshbuffer
-typedef CMeshBuffer<video::S3DVertex> SMeshBuffer;
-//! Meshbuffer with two texture coords per vertex, e.g. for lightmaps
-typedef CMeshBuffer<video::S3DVertex2TCoords> SMeshBufferLightMap;
-//! Meshbuffer with vertices having tangents stored, e.g. for normal mapping
-typedef CMeshBuffer<video::S3DVertexTangents> SMeshBufferTangents;
+using SMeshBuffer = CMeshBuffer; // TODO rename
 } // end namespace scene

@@ -6,7 +6,6 @@
 #include "SkinnedMesh.h"
 #include "SMesh.h"
 #include "CMeshBuffer.h"
-#include "os.h"
 
 #include <cassert>
 
@@ -108,24 +107,11 @@ void CMeshManipulator::recalculateNormals(scene::IMesh *mesh, bool smooth, bool 
 	}
 }
 
-template <typename T>
-void copyVertices(const scene::IVertexBuffer *src, scene::CVertexBuffer<T> *dst)
-{
-	assert(T::getType() == src->getType());
-	auto *data = static_cast<const T*>(src->getData());
-	dst->Data.assign(data, data + src->getCount());
-}
-
-static void copyIndices(const scene::IndexBuffer *src, scene::IndexBuffer *dst)
-{
-	dst->data = src->data;
-}
-
-/// Clones a static IMesh into a modifiable SMesh.
+//! Clones a static IMesh into a modifiable SMesh.
 SMesh *CMeshManipulator::createMeshCopy(scene::IMesh *mesh) const
 {
 	if (!mesh)
-		return 0;
+		return nullptr;
 
 	SMesh *clone = new SMesh();
 
@@ -133,34 +119,15 @@ SMesh *CMeshManipulator::createMeshCopy(scene::IMesh *mesh) const
 
 	for (u32 b = 0; b < meshBufferCount; ++b) {
 		const IMeshBuffer *const mb = mesh->getMeshBuffer(b);
-		switch (mb->getVertexType()) {
-		case video::EVT_STANDARD: {
-			SMeshBuffer *buffer = new SMeshBuffer();
-			buffer->Material = mb->getMaterial();
-			copyVertices(mb->getVertexBuffer(), buffer->Vertices);
-			copyIndices(mb->getIndexBuffer(), buffer->Indices);
-			clone->addMeshBuffer(buffer);
-			buffer->drop();
-		} break;
-		case video::EVT_2TCOORDS: {
-			SMeshBufferLightMap *buffer = new SMeshBufferLightMap();
-			buffer->Material = mb->getMaterial();
-			copyVertices(mb->getVertexBuffer(), buffer->Vertices);
-			copyIndices(mb->getIndexBuffer(), buffer->Indices);
-			clone->addMeshBuffer(buffer);
-			buffer->drop();
-		} break;
-		case video::EVT_TANGENTS: {
-			SMeshBufferTangents *buffer = new SMeshBufferTangents();
-			buffer->Material = mb->getMaterial();
-			copyVertices(mb->getVertexBuffer(), buffer->Vertices);
-			copyIndices(mb->getIndexBuffer(), buffer->Indices);
-			clone->addMeshBuffer(buffer);
-			buffer->drop();
-		} break;
-		} // end switch
-
-	} // end for all mesh buffers
+		SMeshBuffer *buffer = new SMeshBuffer();
+		buffer->Material = mb->getMaterial();
+		// FIXME
+		const auto *data = mb->getVertexBuffer()->getVertices();
+		buffer->Vertices->Data.assign(data, data + mb->getVertexCount());
+		buffer->Indices->data = mb->getIndexBuffer()->data;
+		clone->addMeshBuffer(buffer);
+		buffer->drop();
+	}
 
 	clone->BoundingBox = mesh->getBoundingBox();
 	return clone;

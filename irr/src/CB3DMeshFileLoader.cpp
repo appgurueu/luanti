@@ -11,6 +11,7 @@
 #include "IVideoDriver.h"
 #include "IFileSystem.h"
 #include "SB3DStructs.h"
+#include "S3DVertex.h"
 #include "SkinnedMesh.h"
 #include "SSkinMeshBuffer.h"
 #include "coreutil.h"
@@ -72,7 +73,7 @@ private:
 
 	core::array<s32> AnimatedVertices_BufferID;
 
-	core::array<video::S3DVertex2TCoords> BaseVertices;
+	core::array<video::S3DVertex> BaseVertices;
 
 	SkinnedMeshBuilder AnimatedMesh{SkinnedMesh::SourceFormat::B3D};
 	io::IReadFile *B3DFile;
@@ -416,17 +417,13 @@ bool B3DMeshReader::readChunkVRTS(SkinnedMesh::SJoint *inJoint)
 			tv = tex_coords[0][1];
 		}
 
-		f32 tu2 = 0.0f, tv2 = 0.0f;
-		if (tex_coord_sets > 1 && tex_coord_set_size > 1) {
-			tu2 = tex_coords[1][0];
-			tv2 = tex_coords[1][1];
-		}
+		// Note: Only the first tex coord set is used, the rest are ignored.
 
 		// Create Vertex...
-		video::S3DVertex2TCoords Vertex(position[0], position[1], position[2],
+		video::S3DVertex Vertex(position[0], position[1], position[2],
 				normal[0], normal[1], normal[2],
 				video::SColorf(color[0], color[1], color[2], color[3]).toSColor(),
-				tu, tv, tu2, tv2);
+				tu, tv);
 
 		// Transform the Vertex position by nested node...
 		inJoint->GlobalMatrix.transformVect(Vertex.Pos);
@@ -508,15 +505,8 @@ bool B3DMeshReader::readChunkTRIS(scene::SSkinMeshBuffer *meshBuffer, u32 meshBu
 				}
 			}
 			if (AnimatedVertices_VertexID[vertex_id[i]] == -1) { // If this vertex is not in the meshbuffer
-				// Check for lightmapping:
-				if (BaseVertices[vertex_id[i]].TCoords2 != core::vector2df(0.f, 0.f))
-					meshBuffer->convertTo2TCoords(); // Will only affect the meshbuffer the first time this is called
-
 				// Add the vertex to the meshbuffer:
-				if (meshBuffer->VertexType == video::EVT_STANDARD)
-					meshBuffer->Vertices_Standard->Data.push_back(BaseVertices[vertex_id[i]]);
-				else
-					meshBuffer->Vertices_2TCoords->Data.push_back(BaseVertices[vertex_id[i]]);
+				meshBuffer->Vertices->Data.push_back(BaseVertices[vertex_id[i]]);
 
 				// create vertex id to meshbuffer index link:
 				AnimatedVertices_VertexID[vertex_id[i]] = meshBuffer->getVertexCount() - 1;
