@@ -3,11 +3,11 @@
 
 #pragma once
 
+#include "IVertexBuffer.h"
 #include "SkinnedMesh.h"
 #include "IMeshLoader.h"
 #include "IReadFile.h"
 #include "irr_types.h"
-#include "irr_ptr.h"
 #include "path.h"
 #include "S3DVertex.h"
 #include "IndexBuffer.h"
@@ -107,9 +107,9 @@ private:
 		IndexVector getIndices(
 				const tiniergltf::MeshPrimitive &primitive,
 				u32 n_verts) const;
-
+		
 		std::optional<std::vector<video::S3DVertex>> getVertices(
-				const tiniergltf::MeshPrimitive &primitive) const;
+				const tiniergltf::MeshPrimitive &primitive);
 
 		std::size_t getMeshCount() const;
 
@@ -133,13 +133,19 @@ private:
 		}
 
 		void copyPositions(const std::size_t accessorIdx,
-				std::vector<video::S3DVertex>& vertices) const;
+				std::vector<video::S3DVertex> &vertices) const;
 
 		void copyNormals(const std::size_t accessorIdx,
-				std::vector<video::S3DVertex>& vertices) const;
+				std::vector<video::S3DVertex> &vertices) const;
 
 		void copyTCoords(const std::size_t accessorIdx,
-				std::vector<video::S3DVertex>& vertices) const;
+				std::vector<video::S3DVertex> &vertices) const;
+
+		void copyTCoords2(const std::size_t accessorIdx,
+				std::vector<core::vector2df> &tcoords) const;
+
+		void copyTangents(const std::size_t accessorIdx,
+				std::vector<Tangents> &tangents) const;
 
 		void addPrimitive(const tiniergltf::MeshPrimitive &primitive,
 				const std::optional<std::size_t> skinIdx,
