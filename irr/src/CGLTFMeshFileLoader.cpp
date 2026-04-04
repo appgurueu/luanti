@@ -836,7 +836,7 @@ std::optional<std::vector<video::S3DVertex>> SelfType::MeshExtractor::getVertice
 			warn("found more than one set of vertex colors, but only one is supported");
 	}
 
-	auto vbuf = make_irr<SVertexBuffer>();
+	auto vbuf = make_irr<VertexBuffer>();
 	vbuf->Data = std::move(vertices);
 
 	// Load additional attributes

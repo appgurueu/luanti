@@ -6,10 +6,9 @@
 
 #include "EPrimitiveTypes.h"
 #include "IMeshBuffer.h"
-#include "CVertexBuffer.h"
+#include "VertexBuffer.h"
 #include "IndexBuffer.h"
 #include "WeightBuffer.h"
-#include "IVertexBuffer.h"
 #include "S3DVertex.h"
 #include "vector3d.h"
 #include "irr_ptr.h"
@@ -23,10 +22,10 @@ namespace scene
 struct SSkinMeshBuffer final : public IMeshBuffer
 {
 	//! Default constructor
-	SSkinMeshBuffer() : Vertices(new SVertexBuffer()), Indices(new IndexBuffer())
+	SSkinMeshBuffer() : Vertices(new VertexBuffer()), Indices(new IndexBuffer())
 	{}
 
-	SSkinMeshBuffer(irr_ptr<SVertexBuffer> &&vertices, irr_ptr<IndexBuffer> &&indices) :
+	SSkinMeshBuffer(irr_ptr<VertexBuffer> &&vertices, irr_ptr<IndexBuffer> &&indices) :
 			Vertices(std::move(vertices)), Indices(std::move(indices))
 	{}
 
@@ -50,12 +49,12 @@ struct SSkinMeshBuffer final : public IMeshBuffer
 		return Material;
 	}
 
-	const scene::IVertexBuffer *getVertexBuffer() const override
+	const scene::VertexBuffer *getVertexBuffer() const override
 	{
 		return Vertices.get();
 	}
 
-	scene::IVertexBuffer *getVertexBuffer() override
+	scene::VertexBuffer *getVertexBuffer() override
 	{
 		return Vertices.get();
 	}
@@ -145,7 +144,7 @@ struct SSkinMeshBuffer final : public IMeshBuffer
 		return const_cast<SSkinMeshBuffer*>(this)->getWeights();
 	}
 
-	irr_ptr<SVertexBuffer> Vertices;
+	irr_ptr<VertexBuffer> Vertices;
 	irr_ptr<IndexBuffer> Indices;
 
 	core::matrix4 Transformation;
