@@ -8,6 +8,7 @@
 #include "IMeshLoader.h"
 #include "IReadFile.h"
 #include "irr_types.h"
+#include "irr_ptr.h"
 #include "path.h"
 #include "S3DVertex.h"
 #include "IndexBuffer.h"
@@ -108,7 +109,7 @@ private:
 				const tiniergltf::MeshPrimitive &primitive,
 				u32 n_verts) const;
 		
-		std::optional<std::vector<video::S3DVertex>> getVertices(
+		irr_ptr<VertexBuffer> getVertices(
 				const tiniergltf::MeshPrimitive &primitive);
 
 		std::size_t getMeshCount() const;

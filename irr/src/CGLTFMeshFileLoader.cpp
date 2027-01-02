@@ -6,6 +6,7 @@
 #include "IndexBuffer.h"
 #include "S3DVertex.h"
 #include "SMaterialLayer.h"
+#include "VertexBuffer.h"
 #include "coreutil.h"
 #include "SkinnedMesh.h"
 #include "SSkinMeshBuffer.h"
@@ -399,14 +400,15 @@ void SelfType::MeshExtractor::addPrimitive(
 	auto vertices = getVertices(primitive);
 	if (!vertices)
 		return;
-	// Vertices will be moved later, remember the size.
-	const auto n_vertices = vertices->size();
+	// Vertices will be moved later, remember the count.
+	const auto n_vertices = vertices->getCount();
 
 	auto indices = getIndices(primitive, n_vertices);
 	if (indices.getCount() % 3 != 0)
 		throw std::runtime_error("index count for triangles not divisible by 3");
 
-	auto *meshbuf = new SSkinMeshBuffer(std::move(*vertices), std::move(indices));
+	auto *meshbuf = new SSkinMeshBuffer(std::move(vertices),
+			make_irr<IndexBuffer>(std::move(indices)));
 	const auto meshbufNr = m_irr_model.addMeshBuffer(meshbuf);
 
 	if (primitive.material.has_value()) {
@@ -805,20 +807,20 @@ IndexVector SelfType::MeshExtractor::getIndices(
 /**
  * Create a vector of video::S3DVertex (model data) from a mesh & primitive index.
  */
-std::optional<std::vector<video::S3DVertex>> SelfType::MeshExtractor::getVertices(
+irr_ptr<VertexBuffer> SelfType::MeshExtractor::getVertices(
 		const tiniergltf::MeshPrimitive &primitive)
 {
 	const auto &attributes = primitive.attributes;
 	const auto positionAccessorIdx = attributes.position;
 	if (!positionAccessorIdx.has_value()) {
 		// "When positions are not specified, client implementations SHOULD skip primitive's rendering"
-		return std::nullopt;
+		return nullptr;
 	}
 
 	std::vector<video::S3DVertex> vertices;
 	const auto vertexCount = m_gltf_model.accessors->at(*positionAccessorIdx).count;
 	vertices.resize(vertexCount);
-		copyPositions(*attributes.position, vertices);
+	copyPositions(*attributes.position, vertices);
 
 	if (const auto normalAccessorIdx = attributes.normal) {
 		copyNormals(*normalAccessorIdx, vertices);
@@ -857,7 +859,7 @@ std::optional<std::vector<video::S3DVertex>> SelfType::MeshExtractor::getVertice
 		vbuf->Tangents = make_irr<TangentBuffer>(std::move(tangents));
 	}
 
-	return vertices;
+	return vbuf;
 }
 
 /**
